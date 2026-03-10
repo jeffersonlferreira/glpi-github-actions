@@ -1,0 +1,36 @@
+name: Adicionar comentário no chamado GLPI
+
+on:
+  push:
+    branches:
+      - "**"
+
+jobs:
+  glpi-comment:
+    name: Adicionar comentário no chamado GLPI
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Instalar dependências
+        run: sudo apt-get install -y jq
+
+      - name: Comentar no chamado GLPI
+        env:
+          GLPI_URL: ${{ secrets.GLPI_URL }}
+          GLPI_APP_TOKEN: ${{ secrets.GLPI_APP_TOKEN }}
+          GLPI_USER_TOKEN: ${{ secrets.GLPI_USER_TOKEN }}
+          GLPI_PRIVATE: ${{ vars.GLPI_PRIVATE }}  # GitHub Variable (não precisa ser Secret)
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          AUTHOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_HASH: ${{ github.sha }}
+          COMMIT_URL: ${{ github.event.head_commit.url }}
+        run: |
+          chmod +x .github/scripts/glpi-comment.sh
+          .github/scripts/glpi-comment.sh
